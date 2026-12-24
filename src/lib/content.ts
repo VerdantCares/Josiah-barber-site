@@ -35,7 +35,7 @@ function parseContent(raw: SiteContent | string): SiteContent {
     ...value,
     hours: Array.isArray(value.hours) && value.hours.length === 7 ? value.hours : DEFAULT_CONTENT.hours,
     stayPerks:
-      Array.isArray(value.stayPerks) && value.stayPerks.length === 4 ? value.stayPerks : DEFAULT_CONTENT.stayPerks,
+      Array.isArray(value.stayPerks) && value.stayPerks.length === 3 ? value.stayPerks : DEFAULT_CONTENT.stayPerks,
     heroPhotoSrc: value.heroPhotoSrc || DEFAULT_CONTENT.heroPhotoSrc,
     squareUrl: value.squareUrl || DEFAULT_CONTENT.squareUrl,
   };
