@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ChangeEvent, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { DEFAULT_PUBLIC_SITE, type PublicSite } from "@/lib/defaults";
+import { mapsUrl, phoneTel } from "@/lib/http";
 
 const C = {
   bg: "#faf9f7",
@@ -15,8 +17,12 @@ const C = {
 
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
-const SQUARE_URL = "https://app.squareup.com/appointments/buyer/widget/1sq24ibpdu37ev/L4JGT3JJH5YDF";
 const INSTAGRAM_URL = "https://www.instagram.com/josiiah.3/";
+const SiteData = createContext<PublicSite>(DEFAULT_PUBLIC_SITE);
+
+function useSite() {
+  return useContext(SiteData);
+}
 
 type Group = "Haircuts" | "Beard & shave" | "Kids & seniors" | "Add-ons";
 type Service = { name: string; price: string; time: string; detail: string; group: Group };
@@ -42,37 +48,6 @@ const SERVICES: Service[] = [
 ];
 
 const GROUPS: ("All" | Group)[] = ["All", "Haircuts", "Beard & shave", "Kids & seniors", "Add-ons"];
-
-const HOURS: [string, string][] = [
-  ["Monday", "Closed"],
-  ["Tuesday", "10:00 AM – 6:00 PM"],
-  ["Wednesday", "10:00 AM – 6:00 PM"],
-  ["Thursday", "10:00 AM – 6:00 PM"],
-  ["Friday", "10:00 AM – 6:00 PM"],
-  ["Saturday", "10:00 AM – 4:00 PM"],
-  ["Sunday", "Closed"],
-];
-
-type Review = { name: string; stars: number; when: string; text: string; source: string };
-
-const REVIEWS: Review[] = [
-  { name: "Logan Hansen", stars: 5, when: "August 2026", text: "Josiah is UNBELIEVABLE at what he does, I have been a customer of his since he started cutting hair and I have been nothing short of ecstatic about the product every time I visit. I have recently moved back to the east side but still travel the 50 minute drive just to come to this shop. It is difficult to find a more dedicated & attentive barber to what his customers want. Outside of his professional talent, he is overall just a great guy and friend. Everybody at this shop is welcoming, personable, and kind. Id definitely suggest to visit Ohio Exclusive in Elyria whenever you get a chance!", source: "BestProsInTown" },
-  { name: "Brianna Donaldson", stars: 5, when: "August 2026", text: "Josiah always does a great job on my son! He refuses to go see anyone else other than Josiah!", source: "BestProsInTown" },
-  { name: "Zack Hengartner", stars: 5, when: "August 2026", text: "Have always had great experiences especially with Josiah. Does great work and can tell he knows what he’s doing. Has good availability too.", source: "BestProsInTown" },
-  { name: "Nael Odetallah", stars: 5, when: "about 1 year ago", text: "Josiah has been cutting my hair for years. He never disappoints with his attention to detail, great conversation and welcoming environment. I appreciate you!", source: "Localitybiz" },
-  { name: "Donny Liggitt", stars: 5, when: "about 1 year ago", text: "Great atmosphere at this place, Josiah always cuts my hair, he takes attention to detail, cares about what he does and if you definitely want the best cut I would book with him. Top notch", source: "Localitybiz" },
-  { name: "Carlos Trujillo", stars: 5, when: "almost 2 years ago", text: "Been going to Josiah for months now and let me say he is the real deal. He is very professional and is very skilled. Was nervous going to a different barber cause not many people know how to work with my hair but he did a phenomenal job from day 1. Also was nervous about someone ruining my beard, but again with Josiah’s skills he absolutely kills everything! Highly highly recommend his services, def worth the money!", source: "Localitybiz" },
-  { name: "Ruben Rodriguez", stars: 5, when: "almost 2 years ago", text: "I've been going to this barber shop since it opened up. The shop itself has a beautiful clean interior. The staff are very friendly, welcoming and professional. I've seen most of their work and all the barbers do such a great job. My favorite in particular is Josiah. I always say I go in for a haircut and a therapy session because not only does he do a great job cutting my hair but he's also great to conversate with. Highly recommend anyone make an appointment and check it out!", source: "Localitybiz" },
-  { name: "Chi sheffield", stars: 5, when: "almost 2 years ago", text: "Had an awesome experience at this barber! They nailed the haircut, and the vibe is super chill. The barbers know their stuff, plus the banter is on point. Definitely my go-to spot now, book Josiah for the hook up.", source: "Localitybiz" },
-  { name: "Erika", stars: 5, when: "almost 2 years ago", text: "I’ve been going to Josiah since I’ve relocated back here a few months ago. The conversations are always great and he does amazing work. As long as he’s there I’m not going anywhere else! The shop is also high class and always clean. Couldn’t recommend this place enough.", source: "Localitybiz" },
-  { name: "Krystol Mayer", stars: 5, when: "almost 3 years ago", text: "Josiah cuts both of my boys’ hair. He has always done a wonderful job and exudes excellent customer service. My 19yo has autism and Josiah was so patient and kind to him. We’ve seen a lot of barbers and are extremely happy to find a great shop and barber so close to home.", source: "Localitybiz" },
-];
-
-const GALLERY: { src: string; alt: string; caption: string }[] = [
-  { src: "/josiah-1.jpg", alt: "Textured crop with a low taper cut by Josiah Ortiz", caption: "Textured crop · low taper" },
-  { src: "/josiah-2.jpg", alt: "Buzz cut with a low fade cut by Josiah Ortiz", caption: "Buzz cut · low fade" },
-  { src: "/josiah-3.jpg", alt: "Crop with a mid fade and beard cut by Josiah Ortiz", caption: "Crop · mid fade · beard" },
-];
 
 const EMPTY_SLOTS = 6;
 
@@ -167,15 +142,16 @@ function PhotoTile({ src, alt, caption, ratio }: { src: string; alt: string; cap
 }
 
 function Home({ go }: { go: Go }) {
+  const { content } = useSite();
   return (
     <div>
       <section style={{ background: C.bg, padding: "56px 0 40px" }}>
         <div style={{ ...wrap, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 36, alignItems: "center" }}>
           <div>
-            <p style={kicker}>Licensed Barber · 5 Years · Elyria, OH</p>
-            <h1 style={h1}>Josiah Ortiz</h1>
+            <p style={kicker}>{content.heroKicker}</p>
+            <h1 style={h1}>{content.heroName}</h1>
             <p style={{ ...body, fontSize: 18, marginTop: 16, maxWidth: 480 }}>
-              Clean cuts, sharp fades, and lineups with attention to detail on every visit. Currently cutting at Ohio Exclusive Barbershop in Elyria.
+              {content.heroBio}
             </p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 26 }}>
               <button onClick={() => go("book")} style={primaryBtn}>Book an Appointment</button>
@@ -183,7 +159,7 @@ function Home({ go }: { go: Go }) {
             </div>
           </div>
           <div style={{ borderRadius: 16, overflow: "hidden", border: "1px solid " + C.line }}>
-            <CoverImage src="/josiah-natural-crop.jpg" alt="Josiah Ortiz outdoors by the ocean at golden hour, wearing a tan t-shirt with sunglasses on his head" ratio="960/1200" />
+            <CoverImage src={content.heroPhotoSrc} alt={content.heroPhotoAlt} ratio="960/1200" />
           </div>
         </div>
       </section>
@@ -206,8 +182,8 @@ function Home({ go }: { go: Go }) {
         <div style={{ background: C.soft, border: "1px solid " + C.line, borderRadius: 16, padding: "28px 26px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
           <div style={{ maxWidth: 600 }}>
             <p style={kicker}>Coming later</p>
-            <h2 style={{ ...h2, fontSize: 24 }}>Future Product Drops</h2>
-            <p style={{ ...body, marginTop: 8 }}>Get on the list to know when I release my own all-natural grooming products.</p>
+            <h2 style={{ ...h2, fontSize: 24 }}>{content.homeDropsHeading}</h2>
+            <p style={{ ...body, marginTop: 8 }}>{content.homeDropsBody}</p>
           </div>
           <button onClick={() => go("drops")} style={secondaryBtn}>Join the list →</button>
         </div>
@@ -217,16 +193,17 @@ function Home({ go }: { go: Go }) {
 }
 
 function ReviewsHighlight({ go }: { go: Go }) {
-  const picks = [REVIEWS[0], REVIEWS[5]];
+  const { reviews } = useSite();
+  const picks = [reviews[0], reviews[5] ?? reviews[1]].filter(Boolean);
   return (
     <Section bg={C.surface} id="reviews">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
         <div>
           <p style={kicker}>Client reviews</p>
           <h2 style={h2}>What clients say about Josiah</h2>
-          <p style={{ ...body, marginTop: 8 }}><span style={{ color: "#c28a2c" }}>★★★★★</span> 5.0 · {REVIEWS.length} client reviews mentioning Josiah</p>
+          <p style={{ ...body, marginTop: 8 }}><span style={{ color: "#c28a2c" }}>★★★★★</span> 5.0 · {reviews.length} client reviews mentioning Josiah</p>
         </div>
-        <button onClick={() => go("reviews")} style={secondaryBtn}>Read all {REVIEWS.length} reviews →</button>
+        <button onClick={() => go("reviews")} style={secondaryBtn}>Read all {reviews.length} reviews →</button>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 16, marginTop: 22 }}>
         {picks.map((r) => (
@@ -246,14 +223,15 @@ function ReviewsHighlight({ go }: { go: Go }) {
 }
 
 function ReviewsPage() {
+  const { content, reviews } = useSite();
   return (
     <Section id="reviews-page">
       <p style={kicker}>Client reviews</p>
       <h1 style={h1}>What clients say about Josiah</h1>
-      <p style={{ fontFamily: SANS, fontSize: 18, color: C.text, margin: "14px 0 0" }}><span style={{ color: "#c28a2c" }}>5.0 ★</span> · {REVIEWS.length} client reviews mentioning Josiah</p>
+      <p style={{ fontFamily: SANS, fontSize: 18, color: C.text, margin: "14px 0 0" }}><span style={{ color: "#c28a2c" }}>5.0 ★</span> · {reviews.length} client reviews mentioning Josiah</p>
       <p style={{ ...body, marginTop: 8, maxWidth: 640 }}>Public reviews of Ohio Exclusive Barbershop in Elyria that mention Josiah by name, shown word for word.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 16, marginTop: 28 }}>
-        {REVIEWS.map((r) => (
+        {reviews.map((r) => (
           <figure key={r.name + r.when} style={{ margin: 0, background: C.surface, border: "1px solid " + C.line, borderRadius: 14, padding: "20px 20px 18px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14 }}>
             <div>
               <div style={{ color: "#c28a2c", fontSize: 15, letterSpacing: "0.08em" }} aria-label={r.stars + " out of 5 stars"}>{"★".repeat(r.stars)}{"☆".repeat(5 - r.stars)}</div>
@@ -267,13 +245,15 @@ function ReviewsPage() {
       </div>
       <div style={{ marginTop: 36, background: C.surface, border: "1px solid " + C.line, borderRadius: 16, padding: "28px 26px", textAlign: "center" }}>
         <h2 style={{ ...h2, marginTop: 0 }}>Ready for your next cut?</h2>
-        <a href={SQUARE_URL} target="_blank" rel="noreferrer" style={{ ...primaryBtn, marginTop: 16 }}>Book a Cut</a>
+        <a href={content.squareUrl} target="_blank" rel="noreferrer" style={{ ...primaryBtn, marginTop: 16 }}>Book a Cut</a>
       </div>
     </Section>
   );
 }
 
 function Book() {
+  const { content } = useSite();
+  const squareUrl = content.squareUrl;
   const [group, setGroup] = useState<"All" | Group>("All");
   const [selected, setSelected] = useState<string>("Men's Haircut");
   const [booking, setBooking] = useState<string | null>(null);
@@ -300,7 +280,7 @@ function Book() {
           My current Elyria service menu, with prices and times from the shop's Square listing. Tap a service to see details, then book through Square.
         </p>
         <div style={{ marginTop: 20 }}>
-          <a href={SQUARE_URL} target="_blank" rel="noreferrer" style={primaryBtn}>Book on Square</a>
+          <a href={squareUrl} target="_blank" rel="noreferrer" style={primaryBtn}>Book on Square</a>
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "32px 0 18px" }}>
@@ -367,7 +347,7 @@ function Book() {
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 20 }}>
                   {step > 1 && <button onClick={() => setStep((step - 1) as 1 | 2)} style={secondaryBtn}>Back</button>}
                   {step < 3 && <button onClick={() => setStep((step + 1) as 2 | 3)} style={primaryBtn}>Next</button>}
-                  {step === 3 && <a href={SQUARE_URL} target="_blank" rel="noreferrer" style={primaryBtn}>Open Square booking</a>}
+                  {step === 3 && <a href={squareUrl} target="_blank" rel="noreferrer" style={primaryBtn}>Open Square booking</a>}
                   <button onClick={() => setBooking(null)} style={{ ...secondaryBtn, borderColor: "transparent", color: C.sub }}>Close</button>
                 </div>
               </div>
@@ -380,15 +360,15 @@ function Book() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 32 }}>
           <div>
             <p style={kicker}>Find me</p>
-            <h2 style={h2}>Currently at Ohio Exclusive</h2>
-            <p style={{ ...body, color: C.text, marginTop: 14 }}>1033 E Broad St<br />Elyria, OH 44035</p>
-            <p style={{ ...body, marginTop: 6 }}><a href="tel:+14402818526" style={{ color: C.accent, textDecoration: "none" }}>(440) 281-8526</a></p>
-            <a href="https://www.google.com/maps/search/?api=1&query=1033%20E%20Broad%20St%2C%20Elyria%2C%20OH%2044035" target="_blank" rel="noreferrer" style={{ ...secondaryBtn, marginTop: 18 }}>Open in Google Maps</a>
+            <h2 style={h2}>Currently at {content.shopName}</h2>
+            <p style={{ ...body, color: C.text, marginTop: 14, whiteSpace: "pre-line" }}>{content.address}</p>
+            <p style={{ ...body, marginTop: 6 }}><a href={"tel:" + phoneTel(content.phone)} style={{ color: C.accent, textDecoration: "none" }}>{content.phone}</a></p>
+            <a href={mapsUrl(content.address)} target="_blank" rel="noreferrer" style={{ ...secondaryBtn, marginTop: 18 }}>Open in Google Maps</a>
           </div>
           <div>
             <p style={kicker}>Hours</p>
             <div style={{ marginTop: 12 }}>
-              {HOURS.map(([day, hrs]) => (
+              {content.hours.map(([day, hrs]) => (
                 <div key={day} style={{ display: "flex", justifyContent: "space-between", padding: "9px 0", borderBottom: "1px solid " + C.line, fontFamily: SANS, fontSize: 15 }}>
                   <span style={{ color: C.text }}>{day}</span>
                   <span style={{ color: hrs === "Closed" ? C.sub : C.accent }}>{hrs}</span>
@@ -405,14 +385,15 @@ function Book() {
 }
 
 function Gallery() {
+  const { gallery, galleryCustomized } = useSite();
   return (
     <Section>
       <p style={kicker}>Gallery</p>
       <h1 style={h1}>My work</h1>
       <p style={{ ...body, marginTop: 12, maxWidth: 620 }}>Clean cuts, sharp fades, and lineups from my chair in Elyria.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 16, marginTop: 28 }}>
-        {GALLERY.map((g) => <PhotoTile key={g.src} src={g.src} alt={g.alt} caption={g.caption} />)}
-        {Array.from({ length: EMPTY_SLOTS }).map((_, i) => (
+        {gallery.map((g) => <PhotoTile key={g.src + g.caption} src={g.src} alt={g.alt} caption={g.caption} />)}
+        {!galleryCustomized && Array.from({ length: EMPTY_SLOTS }).map((_, i) => (
           <div key={"slot" + i} style={{ border: "2px dashed #c9ccd1", borderRadius: 14, background: C.soft, aspectRatio: "3 / 4", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: C.sub, fontFamily: SANS }}>
             <span style={{ width: 40, height: 40, borderRadius: 999, border: "1px solid #c9ccd1", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 22, background: C.surface }}>+</span>
             <span style={{ fontSize: 15, fontWeight: 600, color: C.text }}>Add your cut</span>
@@ -420,7 +401,7 @@ function Gallery() {
           </div>
         ))}
       </div>
-      <p style={{ fontFamily: SANS, fontSize: 13, color: C.sub, marginTop: 16 }}>The empty slots show where more photos from your phone or Instagram can go.</p>
+      {!galleryCustomized ? <p style={{ fontFamily: SANS, fontSize: 13, color: C.sub, marginTop: 16 }}>The empty slots show where more photos from your phone or Instagram can go.</p> : null}
       <div style={{ marginTop: 24 }}>
         <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" style={primaryBtn}>See more on Instagram @josiiah.3</a>
       </div>
@@ -429,17 +410,18 @@ function Gallery() {
 }
 
 function Drops() {
+  const { content } = useSite();
   return (
     <Section>
       <div style={{ maxWidth: 680, margin: "0 auto" }}>
         <div style={{ textAlign: "center" }}>
-          <p style={kicker}>Coming later</p>
-          <h1 style={h1}>Future Product Drops</h1>
-          <p style={{ ...body, fontSize: 18, marginTop: 14 }}>Get on the list to know when I release my own all-natural grooming products.</p>
+          <p style={kicker}>{content.dropsKicker}</p>
+          <h1 style={h1}>{content.dropsHeading}</h1>
+          <p style={{ ...body, fontSize: 18, marginTop: 14 }}>{content.dropsBody}</p>
         </div>
         <div style={{ marginTop: 28, background: C.surface, border: "1px solid " + C.line, borderRadius: 16, padding: 22 }}>
           <OptInForm buttonLabel="Notify Me" idPrefix="drops" source="drops" />
-          <p style={{ fontFamily: SANS, fontSize: 12, color: C.sub, margin: "12px 0 0" }}>Joining also adds you to my client list for schedule updates and client-only deals.</p>
+          <p style={{ fontFamily: SANS, fontSize: 12, color: C.sub, margin: "12px 0 0" }}>{content.dropsNote}</p>
         </div>
       </div>
     </Section>
@@ -537,19 +519,16 @@ function OptInForm({ buttonLabel, idPrefix, source }: { buttonLabel: string; idP
 }
 
 function StayConnected({ bg, source }: { bg?: string; source: SourcePage }) {
-  const perks: [string, string][] = [
-    ["Schedule & holiday hour updates", "Changes to my hours or availability, sent straight to you."],
-    ["Occasional client-only deals", "Special offers just for people on my list."],
-    ["Early access to future product drops", "Hear first when I release my own all-natural grooming products."],
-  ];
+  const { content } = useSite();
+  const perks = content.stayPerks;
   return (
     <Section bg={bg} id="stay-connected">
       <div style={{ background: C.surface, border: "1px solid " + C.line, borderRadius: 16, padding: "30px 26px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 28, alignItems: "start" }}>
           <div>
-            <p style={kicker}>Stay connected</p>
-            <h2 style={h2}>Get updates from Josiah</h2>
-            <p style={{ ...body, marginTop: 10 }}>Join my client list to hear about schedule updates, deals, and product drops.</p>
+            <p style={kicker}>{content.stayKicker}</p>
+            <h2 style={h2}>{content.stayHeading}</h2>
+            <p style={{ ...body, marginTop: 10 }}>{content.stayBody}</p>
             <ul style={{ listStyle: "none", padding: 0, margin: "18px 0 0" }}>
               {perks.map(([t, d]) => (
                 <li key={t} style={{ display: "flex", gap: 12, padding: "10px 0", borderTop: "1px solid " + C.line }}>
@@ -572,13 +551,14 @@ function StayConnected({ bg, source }: { bg?: string; source: SourcePage }) {
 }
 
 function Footer({ go }: { go: Go }) {
+  const { content } = useSite();
   const fl: CSSProperties = { fontFamily: SANS, fontSize: 14, color: C.sub, textDecoration: "none", background: "none", border: "none", cursor: "pointer", padding: 0 };
   return (
     <footer style={{ background: C.surface, borderTop: "1px solid " + C.line, padding: "28px 0" }}>
       <div style={{ ...wrap, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <div>
           <p style={{ fontFamily: SANS, fontSize: 15, fontWeight: 700, color: C.text, margin: 0 }}>Josiah Ortiz · Barber</p>
-          <p style={{ fontFamily: SANS, fontSize: 13, color: C.sub, margin: "4px 0 0" }}>Elyria, Ohio · Currently at Ohio Exclusive Barbershop · Booking by Square Appointments</p>
+          <p style={{ fontFamily: SANS, fontSize: 13, color: C.sub, margin: "4px 0 0" }}>Elyria, Ohio · Currently at {content.shopName} Barbershop · Booking by Square Appointments</p>
         </div>
         <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
           {PAGES.map((p) => <button key={p.id} style={fl} onClick={() => go(p.id)}>{p.label}</button>)}
@@ -589,7 +569,7 @@ function Footer({ go }: { go: Go }) {
   );
 }
 
-export function Site() {
+export function Site({ initial = DEFAULT_PUBLIC_SITE }: { initial?: PublicSite }) {
   const [page, setPage] = useState<PageId>("home");
 
   useEffect(() => {
@@ -611,6 +591,7 @@ export function Site() {
   };
 
   return (
+    <SiteData.Provider value={initial}>
     <div className="jo-site" style={{ background: C.bg, color: C.text, minHeight: "100%", overflow: "visible", WebkitOverflowScrolling: "touch", fontFamily: SANS } as CSSProperties}>
       <Nav page={page} go={go} />
       {page === "home" && <Home go={go} />}
@@ -620,5 +601,6 @@ export function Site() {
       {page === "drops" && <Drops />}
       <Footer go={go} />
     </div>
+    </SiteData.Provider>
   );
 }
