@@ -97,7 +97,15 @@ export const DEFAULT_REVIEWS: ReviewItem[] = [
   { name: "Krystol Mayer", stars: 5, when: "almost 3 years ago", text: "Josiah cuts both of my boys’ hair. He has always done a wonderful job and exudes excellent customer service. My 19yo has autism and Josiah was so patient and kind to him. We’ve seen a lot of barbers and are extremely happy to find a great shop and barber so close to home.", source: "Localitybiz" },
 ];
 
+export const FEATURED_CUTS: GalleryItem[] = [
+  { src: "/taper.jpg", alt: "Taper cut by Josiah Ortiz", caption: "Taper" },
+  { src: "/mid-fade.jpg", alt: "Mid fade cut by Josiah Ortiz", caption: "Mid Fade" },
+  { src: "/low-fade.jpg", alt: "Low fade cut by Josiah Ortiz", caption: "Low Fade" },
+  { src: "/low-taper.jpg", alt: "Low taper cut by Josiah Ortiz", caption: "Low Taper" },
+];
+
 export const DEFAULT_GALLERY: GalleryItem[] = [
+  ...FEATURED_CUTS,
   { src: "/josiah-1.jpg", alt: "Textured crop with a low taper cut by Josiah Ortiz", caption: "Textured crop · low taper" },
   { src: "/josiah-2.jpg", alt: "Buzz cut with a low fade cut by Josiah Ortiz", caption: "Buzz cut · low fade" },
   { src: "/josiah-3.jpg", alt: "Crop with a mid fade and beard cut by Josiah Ortiz", caption: "Crop · mid fade · beard" },

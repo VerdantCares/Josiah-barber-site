@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ChangeEvent, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { DEFAULT_PUBLIC_SITE, type PublicSite } from "@/lib/defaults";
+import { DEFAULT_PUBLIC_SITE, FEATURED_CUTS, type PublicSite } from "@/lib/defaults";
 import { mapsUrl, phoneTel } from "@/lib/http";
 
 const C = {
@@ -169,6 +169,7 @@ function Home({ go }: { go: Go }) {
             I'm a licensed barber with five years behind the chair, focused on clean cuts, sharp fades, and lineups. Everyone is welcome in my chair. This site is my own home online, so my clients can always find me and book with me directly.
           </p>
         </div>
+        <CutCollage go={go} />
       </Section>
 
       <ReviewsHighlight go={go} />
@@ -185,6 +186,33 @@ function Home({ go }: { go: Go }) {
           <button onClick={() => go("drops")} style={secondaryBtn}>Join the list →</button>
         </div>
       </Section>
+    </div>
+  );
+}
+
+const CUTS_CSS = [
+  ".jo-cuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 420px; margin-top: 22px; }",
+  ".jo-cut { position: relative; margin: 0; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 10px; border: 1px solid #26262C; background: #141418; }",
+  ".jo-cut img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }",
+  ".jo-cut figcaption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 18px 8px 7px; font-family: " + SANS + "; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: #FFFFFF; background: linear-gradient(to top, rgba(11,11,13,0.78), rgba(11,11,13,0)); }",
+  "@media (max-width: 600px) { .jo-cuts { max-width: none; margin-top: 18px; gap: 6px; } .jo-cut figcaption { font-size: 11px; padding: 16px 7px 6px; } }",
+].join("\n");
+
+function CutCollage({ go }: { go: Go }) {
+  return (
+    <div>
+      <style>{CUTS_CSS}</style>
+      <div className="jo-cuts">
+        {FEATURED_CUTS.map((cut) => (
+          <figure key={cut.src} className="jo-cut">
+            <img src={cut.src} alt={cut.alt} />
+            <figcaption>{cut.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div style={{ marginTop: 12 }}>
+        <button onClick={() => go("gallery")} style={secondaryBtn}>See Full Gallery</button>
+      </div>
     </div>
   );
 }
