@@ -5,7 +5,7 @@ Personal barber website for Josiah Ortiz in Elyria, Ohio.
 - Home, Book, Gallery, Reviews, and Drops
 - Square Appointments booking
 - Client list sign-ups stored in Postgres
-- Private phone admin at `/admin` for text, photos, reviews, and the client list
+- Phone admin at `/admin` for text, photos, reviews, and the client list. Sign-in uses the `ADMIN_PASSWORD` secret.
 
 ```bash
 npm install

@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { isSignedIn, passwordIsSet } from "@/lib/auth";
+import { adminPasswordConfigured, isSignedIn } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const setupRequired = !(await passwordIsSet());
-  const signedIn = setupRequired ? false : await isSignedIn(request);
-  return NextResponse.json({ ok: true, setupRequired, signedIn });
+  if (!adminPasswordConfigured()) {
+    return NextResponse.json({ ok: false, error: "Admin is unavailable." }, { status: 503 });
+  }
+  return NextResponse.json({ ok: true, signedIn: await isSignedIn(request) });
 }

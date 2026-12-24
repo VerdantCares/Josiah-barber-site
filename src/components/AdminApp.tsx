@@ -33,15 +33,15 @@ async function api(path: string, init?: RequestInit) {
 
 export function AdminApp() {
   const [ready, setReady] = useState(false);
-  const [setupRequired, setSetupRequired] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [tab, setTab] = useState<Tab>("content");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   async function refreshSession() {
-    const { data } = await api("/api/admin/session");
-    setSetupRequired(Boolean(data.setupRequired));
+    const { res, data } = await api("/api/admin/session");
+    setUnavailable(res.status === 503);
     setSignedIn(Boolean(data.signedIn));
     setReady(true);
   }
@@ -54,10 +54,20 @@ export function AdminApp() {
     return <main style={{ ...page, padding: 24 }}><p style={{ color: C.sub }}>Loading…</p></main>;
   }
 
-  if (setupRequired || !signedIn) {
+  if (unavailable) {
+    return (
+      <main style={{ ...page, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+        <section style={{ ...card, width: "100%", maxWidth: 420 }}>
+          <h1 style={{ margin: 0, fontSize: 28 }}>Admin is unavailable</h1>
+          <p style={{ color: C.sub, lineHeight: 1.5 }}>This page cannot be opened right now.</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (!signedIn) {
     return (
       <AuthScreen
-        setup={setupRequired}
         error={error}
         onError={setError}
         onDone={() => {
@@ -72,7 +82,7 @@ export function AdminApp() {
     <main style={page}>
       <header style={{ borderBottom: "1px solid " + C.line, background: C.bg, padding: "16px 16px 12px" }}>
         <div style={{ maxWidth: 720, margin: "0 auto" }}>
-          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: C.accent }}>Private admin</p>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: C.accent }}>Admin</p>
           <h1 style={{ margin: "6px 0 0", fontSize: 28, letterSpacing: "-0.02em" }}>Josiah Ortiz</h1>
           <p style={{ margin: "6px 0 0", color: C.sub, fontSize: 14 }}>Edit the site from your phone. Changes show on the public pages right away.</p>
         </div>
@@ -120,20 +130,18 @@ export function AdminApp() {
   );
 }
 
-function AuthScreen({ setup, error, onError, onDone }: { setup: boolean; error: string; onError: (v: string) => void; onDone: () => void }) {
+function AuthScreen({ error, onError, onDone }: { error: string; onError: (v: string) => void; onDone: () => void }) {
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     onError("");
-    const path = setup ? "/api/admin/setup" : "/api/admin/login";
-    const { res, data } = await api(path, {
+    const { res, data } = await api("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(setup ? { password, confirm } : { password }),
+      body: JSON.stringify({ password }),
     });
     setBusy(false);
     if (!res.ok || !data.ok) {
@@ -147,20 +155,12 @@ function AuthScreen({ setup, error, onError, onDone }: { setup: boolean; error: 
     <main style={{ ...page, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <form onSubmit={(e) => void submit(e)} style={{ ...card, width: "100%", maxWidth: 420 }}>
         <p style={{ margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: C.accent }}>Josiah Ortiz · Professional Barber</p>
-        <h1 style={{ margin: "8px 0 0", fontSize: 28 }}>{setup ? "Create your admin password" : "Admin login"}</h1>
-        <p style={{ color: C.sub, lineHeight: 1.5 }}>
-          {setup ? "This is a one-time setup. Choose a password you can remember on your phone." : "Enter your admin password to edit the site."}
-        </p>
+        <h1 style={{ margin: "8px 0 0", fontSize: 28 }}>Admin login</h1>
+        <p style={{ color: C.sub, lineHeight: 1.5 }}>Enter the admin password to edit the site.</p>
         <label style={label} htmlFor="admin-password">Password</label>
-        <input id="admin-password" type="password" autoComplete={setup ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} style={input} />
-        {setup ? (
-          <div style={{ marginTop: 12 }}>
-            <label style={label} htmlFor="admin-confirm">Confirm password</label>
-            <input id="admin-confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} style={input} />
-          </div>
-        ) : null}
+        <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} style={input} />
         {error ? <p style={{ color: C.accent }}>{error}</p> : null}
-        <button type="submit" disabled={busy} style={{ ...primary, marginTop: 16, opacity: busy ? 0.6 : 1 }}>{busy ? "Saving…" : setup ? "Save password" : "Sign in"}</button>
+        <button type="submit" disabled={busy} style={{ ...primary, marginTop: 16, opacity: busy ? 0.6 : 1 }}>{busy ? "Signing in…" : "Sign in"}</button>
       </form>
     </main>
   );
@@ -517,28 +517,7 @@ function ContactsPanel({ onError }: { onError: (v: string) => void }) {
   );
 }
 
-function AccountPanel({ onNotice, onError, onLogout }: { onNotice: (v: string) => void; onError: (v: string) => void; onLogout: () => void }) {
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
-  const [confirm, setConfirm] = useState("");
-
-  async function change() {
-    onError("");
-    const { res, data } = await api("/api/admin/password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ current, next, confirm }),
-    });
-    if (!res.ok || !data.ok) {
-      onError(data.error || "Could not change the password.");
-      return;
-    }
-    setCurrent("");
-    setNext("");
-    setConfirm("");
-    onNotice("Password changed.");
-  }
-
+function AccountPanel({ onLogout }: { onNotice: (v: string) => void; onError: (v: string) => void; onLogout: () => void }) {
   async function logout() {
     await api("/api/admin/logout", { method: "POST" });
     onLogout();
@@ -546,24 +525,6 @@ function AccountPanel({ onNotice, onError, onLogout }: { onNotice: (v: string) =
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <section style={card}>
-        <h2 style={{ margin: "0 0 12px", fontSize: 20 }}>Change password</h2>
-        <div style={{ display: "grid", gap: 12 }}>
-          <div>
-            <label style={label} htmlFor="current-password">Current password</label>
-            <input id="current-password" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} style={input} />
-          </div>
-          <div>
-            <label style={label} htmlFor="next-password">New password</label>
-            <input id="next-password" type="password" value={next} onChange={(e) => setNext(e.target.value)} style={input} />
-          </div>
-          <div>
-            <label style={label} htmlFor="confirm-password">Confirm new password</label>
-            <input id="confirm-password" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} style={input} />
-          </div>
-        </div>
-        <button onClick={() => void change()} style={{ ...primary, marginTop: 12 }}>Change password</button>
-      </section>
       <button onClick={() => void logout()} style={secondary}>Sign out</button>
     </div>
   );

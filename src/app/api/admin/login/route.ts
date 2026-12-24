@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
-import { checkPassword, createSessionCookie, passwordIsSet } from "@/lib/auth";
+import { adminPasswordConfigured, checkAdminPassword, createSessionCookie } from "@/lib/auth";
 import { asString, jsonError, sameOriginOk } from "@/lib/http";
+import { clearLoginFailures, clientIp, loginLocked, recordLoginFailure } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   if (!sameOriginOk(request)) return jsonError("Please try again from the admin page.", 403);
-  if (!(await passwordIsSet())) return jsonError("Create your admin password first.", 409);
+  if (!adminPasswordConfigured()) return jsonError("Admin is unavailable.", 503);
+  const ip = clientIp(request);
+  if (await loginLocked(ip)) return jsonError("Too many attempts. Please wait and try again.", 429);
   let body: { password?: unknown };
   try {
     body = (await request.json()) as { password?: unknown };
@@ -16,7 +19,11 @@ export async function POST(request: Request) {
   }
   const password = asString(body.password);
   await new Promise((resolve) => setTimeout(resolve, 250));
-  if (!(await checkPassword(password))) return jsonError("That password is not correct.", 401);
+  if (!checkAdminPassword(password)) {
+    await recordLoginFailure(ip);
+    return jsonError("That password is not correct.", 401);
+  }
+  await clearLoginFailures(ip);
   const cookie = await createSessionCookie(request);
   const response = NextResponse.json({ ok: true });
   if (cookie) response.headers.set("Set-Cookie", cookie);

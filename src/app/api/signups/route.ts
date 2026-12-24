@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { sameOriginOk } from "@/lib/http";
+import { clientIp, recordSignup, signupLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +22,15 @@ function asString(value: unknown): string {
 }
 
 export async function POST(request: Request) {
+  if (!sameOriginOk(request)) {
+    return NextResponse.json({ ok: false, error: "Please try again from the site." }, { status: 403 });
+  }
+  const ip = clientIp(request);
+  if (await signupLimited(ip)) {
+    return NextResponse.json({ ok: false, error: "Please wait a bit before joining again." }, { status: 429 });
+  }
+  await recordSignup(ip);
+
   let body: Body;
   try {
     body = (await request.json()) as Body;
