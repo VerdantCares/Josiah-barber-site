@@ -2,6 +2,8 @@ import sharp from "sharp";
 import { sql } from "@/lib/db";
 
 const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_EDGE = 1200;
+const JPEG_QUALITY = 80;
 
 function looksLikeImage(buf: Buffer): boolean {
   if (buf.length < 12) return false;
@@ -13,7 +15,7 @@ function looksLikeImage(buf: Buffer): boolean {
   return false;
 }
 
-export async function storeUploadedImage(file: File): Promise<number> {
+export async function compressUploadedImage(file: File): Promise<Buffer> {
   if (file.size <= 0 || file.size > MAX_BYTES) {
     throw new Error("Please choose a photo under 8 MB.");
   }
@@ -21,30 +23,39 @@ export async function storeUploadedImage(file: File): Promise<number> {
   if (!looksLikeImage(input)) {
     throw new Error("Please upload a photo from your library.");
   }
-  let output: Buffer;
   try {
-    output = await sharp(input, { failOn: "none" })
+    return await sharp(input, { failOn: "none" })
       .rotate()
-      .resize({ width: 1600, height: 2000, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 82 })
+      .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: JPEG_QUALITY })
       .toBuffer();
   } catch {
     throw new Error("That photo could not be read. Try another one.");
   }
-  const rows = await sql<{ id: number }>(
-    "insert into media (mime, bytes) values ($1, $2) returning id",
-    ["image/jpeg", output],
-  );
-  return Number(rows[0].id);
+}
+
+export async function storeUploadedImage(file: File): Promise<string> {
+  const output = await compressUploadedImage(file);
+  return `data:image/jpeg;base64,${output.toString("base64")}`;
+}
+
+function asBuffer(bytes: Buffer | Uint8Array | string): Buffer {
+  if (Buffer.isBuffer(bytes)) return bytes;
+  if (bytes instanceof Uint8Array) return Buffer.from(bytes);
+  if (typeof bytes === "string") {
+    const hex = bytes.startsWith("\\x") ? bytes.slice(2) : bytes;
+    if (/^[0-9a-fA-F]+$/.test(hex) && hex.length % 2 === 0) return Buffer.from(hex, "hex");
+    return Buffer.from(bytes, "base64");
+  }
+  return Buffer.from(bytes);
 }
 
 export async function readMedia(id: number): Promise<{ mime: string; bytes: Buffer } | null> {
-  const rows = await sql<{ mime: string; bytes: Buffer | Uint8Array }>(
+  const rows = await sql<{ mime: string; bytes: Buffer | Uint8Array | string }>(
     "select mime, bytes from media where id = $1",
     [id],
   );
   const row = rows[0];
   if (!row) return null;
-  const bytes = Buffer.isBuffer(row.bytes) ? row.bytes : Buffer.from(row.bytes);
-  return { mime: row.mime, bytes };
+  return { mime: row.mime, bytes: asBuffer(row.bytes) };
 }

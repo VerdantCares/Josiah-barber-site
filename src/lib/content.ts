@@ -72,7 +72,7 @@ export async function loadGallery(): Promise<{ gallery: GalleryItem[]; customize
     customized: true,
     gallery: rows.map((row) => ({
       id: row.id,
-      src: row.media_id ? `/api/media/${row.media_id}` : row.static_src || "/josiah-1.jpg",
+      src: row.static_src || (row.media_id ? `/api/media/${row.media_id}` : "/josiah-1.jpg"),
       alt: row.alt,
       caption: row.caption,
     })),

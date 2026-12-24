@@ -15,9 +15,9 @@ export async function POST(request: Request) {
   const file = form.get("photo");
   if (!(file instanceof File)) return jsonError("Please choose a photo.", 400);
   try {
-    const id = await storeUploadedImage(file);
+    const src = await storeUploadedImage(file);
     const content = await currentContent();
-    content.heroPhotoSrc = `/api/media/${id}`;
+    content.heroPhotoSrc = src;
     content.heroPhotoAlt = content.heroName;
     await saveContent(content);
     return NextResponse.json({ ok: true, src: content.heroPhotoSrc });
