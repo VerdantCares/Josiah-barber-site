@@ -46,8 +46,6 @@ const SERVICES: Service[] = [
 
 const GROUPS: ("All" | Group)[] = ["All", "Haircuts", "Beard & shave", "Kids & seniors", "Add-ons"];
 
-const EMPTY_SLOTS = 6;
-
 type PageId = "home" | "book" | "gallery" | "reviews" | "drops";
 type SourcePage = "home" | "book" | "drops";
 type Go = (p: PageId) => void;
@@ -410,23 +408,16 @@ function Book() {
 }
 
 function Gallery() {
-  const { gallery, galleryCustomized } = useSite();
+  const { gallery } = useSite();
+  const photos = gallery.filter((g) => g.src.trim().length > 0);
   return (
     <Section>
       <p style={kicker}>Gallery</p>
       <h1 style={h1}>My work</h1>
       <p style={{ ...body, marginTop: 12, maxWidth: 620 }}>Clean cuts, sharp fades, and lineups from my chair in Elyria.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 16, marginTop: 28 }}>
-        {gallery.map((g) => <PhotoTile key={g.src + g.caption} src={g.src} alt={g.alt} caption={g.caption} />)}
-        {!galleryCustomized && Array.from({ length: EMPTY_SLOTS }).map((_, i) => (
-          <div key={"slot" + i} style={{ border: "2px dashed #3F3F46", borderRadius: 14, background: C.soft, aspectRatio: "3 / 4", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: C.sub, fontFamily: SANS }}>
-            <span style={{ width: 40, height: 40, borderRadius: 999, border: "1px solid #3F3F46", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 22, background: C.surface, color: C.text }}>+</span>
-            <span style={{ fontSize: 15, fontWeight: 600, color: C.text }}>Add your cut</span>
-            <span style={{ fontSize: 12 }}>Photo slot</span>
-          </div>
-        ))}
+        {photos.map((g) => <PhotoTile key={g.src + g.caption} src={g.src} alt={g.alt} caption={g.caption} />)}
       </div>
-      {!galleryCustomized ? <p style={{ fontFamily: SANS, fontSize: 13, color: C.sub, marginTop: 16 }}>The empty slots show where more photos from your phone or Instagram can go.</p> : null}
       <div style={{ marginTop: 24 }}>
         <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" style={primaryBtn}>See more on Instagram @josiiah.3</a>
       </div>
