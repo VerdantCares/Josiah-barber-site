@@ -1,4 +1,4 @@
-# Josiah Ortiz · Barber
+# Josiah Ortiz · Professional Barber
 
 Personal barber website for Josiah Ortiz in Elyria, Ohio.
 

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Josiah Ortiz · Barber",
+  title: "Josiah Ortiz · Professional Barber",
   description:
     "Licensed barber in Elyria, Ohio. Clean cuts, sharp fades, and lineups. Book with Josiah Ortiz at Ohio Exclusive Barbershop.",
 };
@@ -12,13 +12,14 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#0B0B0D",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <meta property="og:title" content="Josiah Ortiz · Barber" />
+        <meta property="og:title" content="Josiah Ortiz · Professional Barber" />
         <meta property="og:description" content="Licensed barber in Elyria, Ohio. Book a cut with Josiah Ortiz." />
         <meta property="og:image" content="/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />

@@ -5,14 +5,14 @@ import { DEFAULT_PUBLIC_SITE, type PublicSite } from "@/lib/defaults";
 import { mapsUrl, phoneTel } from "@/lib/http";
 
 const C = {
-  bg: "#faf9f7",
-  surface: "#ffffff",
-  soft: "#f1f0ec",
-  line: "#e4e2dc",
-  text: "#23262b",
-  sub: "#5b616a",
-  accent: "#3f5468",
-  accentSoft: "#e8edf1",
+  bg: "#0B0B0D",
+  surface: "#141418",
+  soft: "#1C1C22",
+  line: "#26262C",
+  text: "#FFFFFF",
+  sub: "#A1A1AA",
+  accent: "#FFFFFF",
+  accentSoft: "#26262C",
 };
 
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -35,8 +35,6 @@ const SERVICES: Service[] = [
   { name: "Men's Line Up & Beard Trim", price: "$30", time: "30 min", detail: "Line up the head and trim the beard.", group: "Beard & shave" },
   { name: "Men's Beard Trim", price: "$25", time: "30 min", detail: "Beard only.", group: "Beard & shave" },
   { name: "Men's Hot Towel Head & Face Shave", price: "$50", time: "1 hr", detail: "Hot towel shave for the head and face.", group: "Beard & shave" },
-  { name: "Color for Beard", price: "$30", time: "1 hr", detail: "Beard color.", group: "Beard & shave" },
-  { name: "Color for Goatee", price: "$20", time: "45 min", detail: "Goatee color.", group: "Beard & shave" },
   { name: "Men's Senior Haircut", price: "$20", time: "30 min", detail: "Senior citizen haircut, 65 and older.", group: "Kids & seniors" },
   { name: "Men's Senior Cut with Beard Trim", price: "$25", time: "30 min", detail: "Senior citizen cut with beard trim, 65 and older.", group: "Kids & seniors" },
   { name: "Men's Senior Haircut & Shampoo", price: "$25", time: "1 hr", detail: "Senior citizen haircut with shampoo, 65 and older.", group: "Kids & seniors" },
@@ -44,7 +42,6 @@ const SERVICES: Service[] = [
   { name: "Boy's Basic Kids Haircut (No Fade)", price: "$25", time: "30 min", detail: "Scissor or guard, same length around the sides and back, with lineup. 12 and under.", group: "Kids & seniors" },
   { name: "Design", price: "$10", time: "30 min", detail: "Designs vary in price, starting at $5.00.", group: "Add-ons" },
   { name: "Eyebrow with Razor", price: "$10", time: "15 min", detail: "Eyebrows shaped with a razor.", group: "Add-ons" },
-  { name: "Women's Undercut with Design", price: "$35", time: "45 min", detail: "Undercut with a design.", group: "Add-ons" },
 ];
 
 const GROUPS: ("All" | Group)[] = ["All", "Haircuts", "Beard & shave", "Kids & seniors", "Add-ons"];
@@ -71,15 +68,15 @@ const h2: CSSProperties = { fontFamily: SANS, fontWeight: 700, fontSize: "clamp(
 const body: CSSProperties = { fontFamily: SANS, fontSize: 16, lineHeight: 1.65, color: C.sub, margin: 0 };
 
 const btnBase: CSSProperties = { fontFamily: SANS, fontSize: 15, fontWeight: 600, borderRadius: 10, padding: "13px 22px", cursor: "pointer", textDecoration: "none", display: "inline-block", border: "1px solid transparent", lineHeight: 1.2 };
-const primaryBtn: CSSProperties = { ...btnBase, background: C.accent, color: "#ffffff", borderColor: C.accent };
-const secondaryBtn: CSSProperties = { ...btnBase, background: C.surface, color: C.text, borderColor: C.line };
+const primaryBtn: CSSProperties = { ...btnBase, background: "#FFFFFF", color: "#0B0B0D", borderColor: "#FFFFFF" };
+const secondaryBtn: CSSProperties = { ...btnBase, background: C.surface, color: C.text, borderColor: "#3F3F46" };
 
 const NAV_CSS = [
   ".jo-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1080px; margin: 0 auto; padding: 14px 20px; }",
-  ".jo-brand { font-family: " + SANS + "; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #23262b; background: none; border: none; cursor: pointer; padding: 0; white-space: nowrap; }",
+  ".jo-brand { font-family: " + SANS + "; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; background: none; border: none; cursor: pointer; padding: 0; white-space: nowrap; }",
   ".jo-tabs { display: flex; align-items: center; gap: 4px; }",
-  ".jo-tab { font-family: " + SANS + "; font-size: 15px; font-weight: 500; color: #5b616a; background: transparent; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }",
-  ".jo-tab[aria-current='page'] { color: #3f5468; background: #e8edf1; font-weight: 600; }",
+  ".jo-tab { font-family: " + SANS + "; font-size: 15px; font-weight: 500; color: #A1A1AA; background: transparent; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }",
+  ".jo-tab[aria-current='page'] { color: #FFFFFF; background: #26262C; font-weight: 600; }",
   "@media (max-width: 600px) {",
   "  .jo-nav { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }",
   "  .jo-brand { text-align: center; }",
@@ -113,7 +110,7 @@ function Nav({ page, go }: { page: PageId; go: Go }) {
     <header style={{ position: "relative", zIndex: 5, background: C.bg, borderBottom: "1px solid " + C.line }}>
       <style>{NAV_CSS}</style>
       <div className="jo-nav">
-        <button className="jo-brand" onClick={() => go("home")}>Josiah Ortiz <span style={{ color: C.sub, fontWeight: 500 }}>· Barber</span></button>
+        <button className="jo-brand" onClick={() => go("home")}>Josiah Ortiz <span style={{ color: C.sub, fontWeight: 500 }}>· Professional Barber</span></button>
         <nav className="jo-tabs" aria-label="Site pages">
           {PAGES.map((p) => (
             <button key={p.id} className="jo-tab" aria-current={page === p.id ? "page" : undefined} onClick={() => go(p.id)}>{p.label}</button>
@@ -264,11 +261,11 @@ function Book() {
 
   const chip = (active: boolean): CSSProperties => ({
     fontFamily: SANS, fontSize: 14, fontWeight: active ? 600 : 500, padding: "8px 14px", borderRadius: 999,
-    border: "1px solid " + (active ? C.accent : C.line), background: active ? C.accent : C.surface, color: active ? "#ffffff" : C.text, cursor: "pointer",
+    border: "1px solid " + (active ? "#FFFFFF" : C.line), background: active ? "#FFFFFF" : C.surface, color: active ? "#0B0B0D" : C.text, cursor: "pointer",
   });
   const dot = (n: number): CSSProperties => ({
     width: 28, height: 28, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: SANS, fontSize: 13, fontWeight: 600,
-    background: step >= n ? C.accent : C.soft, color: step >= n ? "#ffffff" : C.sub,
+    background: step >= n ? "#FFFFFF" : C.soft, color: step >= n ? "#0B0B0D" : C.sub,
   });
 
   return (
@@ -394,8 +391,8 @@ function Gallery() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 16, marginTop: 28 }}>
         {gallery.map((g) => <PhotoTile key={g.src + g.caption} src={g.src} alt={g.alt} caption={g.caption} />)}
         {!galleryCustomized && Array.from({ length: EMPTY_SLOTS }).map((_, i) => (
-          <div key={"slot" + i} style={{ border: "2px dashed #c9ccd1", borderRadius: 14, background: C.soft, aspectRatio: "3 / 4", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: C.sub, fontFamily: SANS }}>
-            <span style={{ width: 40, height: 40, borderRadius: 999, border: "1px solid #c9ccd1", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 22, background: C.surface }}>+</span>
+          <div key={"slot" + i} style={{ border: "2px dashed #3F3F46", borderRadius: 14, background: C.soft, aspectRatio: "3 / 4", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: C.sub, fontFamily: SANS }}>
+            <span style={{ width: 40, height: 40, borderRadius: 999, border: "1px solid #3F3F46", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 22, background: C.surface, color: C.text }}>+</span>
             <span style={{ fontSize: 15, fontWeight: 600, color: C.text }}>Add your cut</span>
             <span style={{ fontSize: 12 }}>Photo slot</span>
           </div>
@@ -557,7 +554,7 @@ function Footer({ go }: { go: Go }) {
     <footer style={{ background: C.surface, borderTop: "1px solid " + C.line, padding: "28px 0" }}>
       <div style={{ ...wrap, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <div>
-          <p style={{ fontFamily: SANS, fontSize: 15, fontWeight: 700, color: C.text, margin: 0 }}>Josiah Ortiz · Barber</p>
+          <p style={{ fontFamily: SANS, fontSize: 15, fontWeight: 700, color: C.text, margin: 0 }}>Josiah Ortiz · Professional Barber</p>
           <p style={{ fontFamily: SANS, fontSize: 13, color: C.sub, margin: "4px 0 0" }}>Elyria, Ohio · Currently at {content.shopName} Barbershop · Booking by Square Appointments</p>
         </div>
         <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>

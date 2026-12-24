@@ -4,14 +4,14 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { DEFAULT_CONTENT, type GalleryItem, type ReviewItem, type SiteContent } from "@/lib/defaults";
 
 const C = {
-  bg: "#faf9f7",
-  surface: "#ffffff",
-  soft: "#f1f0ec",
-  line: "#e4e2dc",
-  text: "#23262b",
-  sub: "#5b616a",
-  accent: "#3f5468",
-  accentSoft: "#e8edf1",
+  bg: "#0B0B0D",
+  surface: "#141418",
+  soft: "#1C1C22",
+  line: "#26262C",
+  text: "#FFFFFF",
+  sub: "#A1A1AA",
+  accent: "#FFFFFF",
+  accentSoft: "#26262C",
 };
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
@@ -22,8 +22,8 @@ const page: CSSProperties = { minHeight: "100vh", background: C.bg, color: C.tex
 const card: CSSProperties = { background: C.surface, border: "1px solid " + C.line, borderRadius: 16, padding: 18 };
 const label: CSSProperties = { display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 };
 const input: CSSProperties = { width: "100%", boxSizing: "border-box", fontFamily: SANS, fontSize: 16, padding: "12px 14px", borderRadius: 10, border: "1px solid " + C.line, background: C.bg, color: C.text };
-const primary: CSSProperties = { fontFamily: SANS, fontSize: 16, fontWeight: 600, borderRadius: 12, padding: "14px 18px", border: "none", background: C.accent, color: "#fff", cursor: "pointer", width: "100%" };
-const secondary: CSSProperties = { ...primary, background: C.surface, color: C.text, border: "1px solid " + C.line };
+const primary: CSSProperties = { fontFamily: SANS, fontSize: 16, fontWeight: 600, borderRadius: 12, padding: "14px 18px", border: "none", background: "#FFFFFF", color: "#0B0B0D", cursor: "pointer", width: "100%" };
+const secondary: CSSProperties = { ...primary, background: C.surface, color: C.text, border: "1px solid #3F3F46" };
 
 async function api(path: string, init?: RequestInit) {
   const res = await fetch(path, { credentials: "same-origin", ...init });
@@ -146,7 +146,7 @@ function AuthScreen({ setup, error, onError, onDone }: { setup: boolean; error: 
   return (
     <main style={{ ...page, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <form onSubmit={(e) => void submit(e)} style={{ ...card, width: "100%", maxWidth: 420 }}>
-        <p style={{ margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: C.accent }}>Josiah Ortiz · Barber</p>
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: C.accent }}>Josiah Ortiz · Professional Barber</p>
         <h1 style={{ margin: "8px 0 0", fontSize: 28 }}>{setup ? "Create your admin password" : "Admin login"}</h1>
         <p style={{ color: C.sub, lineHeight: 1.5 }}>
           {setup ? "This is a one-time setup. Choose a password you can remember on your phone." : "Enter your admin password to edit the site."}
