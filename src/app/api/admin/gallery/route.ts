@@ -33,11 +33,11 @@ export async function POST(request: Request) {
   const caption = (asString(form.get("caption")) || "Fresh cut").slice(0, 80);
   try {
     await materializeGallery();
-    const mediaId = await storeUploadedImage(file);
+    const src = await storeUploadedImage(file);
     const order = await sql<{ n: number }>("select coalesce(max(sort_order), -1)::int + 1 as n from gallery_photos");
     await sql(
-      "insert into gallery_photos (media_id, alt, caption, sort_order) values ($1, $2, $3, $4)",
-      [mediaId, caption, caption, Number(order[0]?.n ?? 0)],
+      "insert into gallery_photos (static_src, alt, caption, sort_order) values ($1, $2, $3, $4)",
+      [src, caption, caption, Number(order[0]?.n ?? 0)],
     );
     return NextResponse.json({ ok: true, ...(await loadGallery()) });
   } catch (error) {

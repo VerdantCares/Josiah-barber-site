@@ -109,6 +109,10 @@ export const DEFAULT_GALLERY: GalleryItem[] = [
   { src: "/josiah-1.jpg", alt: "Textured crop with a low taper cut by Josiah Ortiz", caption: "Textured crop · low taper" },
   { src: "/josiah-2.jpg", alt: "Buzz cut with a low fade cut by Josiah Ortiz", caption: "Buzz cut · low fade" },
   { src: "/josiah-3.jpg", alt: "Crop with a mid fade and beard cut by Josiah Ortiz", caption: "Crop · mid fade · beard" },
+  { src: "/fade-design.jpg", alt: "Mid fade with a simple hair design cut by Josiah Ortiz", caption: "Mid Fade with Simple Design" },
+  { src: "/hard-part-fade.jpg", alt: "Mid fade with a hard part cut by Josiah Ortiz", caption: "Mid Fade with Hard Part" },
+  { src: "/skin-fade.jpg", alt: "Clean mid fade cut by Josiah Ortiz", caption: "Clean Mid Fade" },
+  { src: "/high-fade-lineup.jpg", alt: "High fade with a lineup cut by Josiah Ortiz", caption: "High Fade" },
 ];
 
 export const DEFAULT_PUBLIC_SITE: PublicSite = {
