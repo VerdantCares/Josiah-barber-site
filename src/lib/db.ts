@@ -27,7 +27,11 @@ export async function sql<T = Record<string, unknown>>(
 }
 
 async function startLocal(): Promise<PGlite> {
-  const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");
+  // Vercel's /var/task is read-only; only /tmp is writable there.
+  const onVercel = Boolean(process.env.VERCEL);
+  const dataDir =
+    process.env.NODE_ENV !== "production" ? ".pglite" : onVercel ? "/tmp/josiah-pglite" : undefined;
+  const db = new PGlite(dataDir);
   try {
     await db.exec("create table if not exists schema_migrations (name text primary key)");
     const done = new Set(

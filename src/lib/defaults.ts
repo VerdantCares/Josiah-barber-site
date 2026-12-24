@@ -52,9 +52,9 @@ export const DEFAULT_CONTENT: SiteContent = {
   heroName: "Josiah Ortiz",
   heroBio:
     "Clean cuts, sharp fades, and lineups with attention to detail on every visit. Currently cutting at Ohio Exclusive Barbershop in Elyria.",
-  heroPhotoSrc: "/josiah-natural-crop.jpg",
+  heroPhotoSrc: "/josiah-black-suit-studio.jpg",
   heroPhotoAlt:
-    "Josiah Ortiz outdoors by the ocean at golden hour, wearing a tan t-shirt with sunglasses on his head",
+    "Josiah Ortiz seated on a stool in a studio, wearing a black suit and white shirt",
   shopName: "Ohio Exclusive",
   address: "1033 E Broad St\nElyria, OH 44035",
   phone: "(440) 281-8526",

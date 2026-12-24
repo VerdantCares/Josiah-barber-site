@@ -1,14 +1,18 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { sql } from "@/lib/db";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 const COOKIE = "jo_admin";
 const MAX_AGE_SEC = 60 * 60 * 24 * 30;
 
-type AuthRow = {
-  password_hash: string;
-  session_secret: string;
-  session_version: number;
-};
+// Admin sessions are stateless, signed cookies. They are keyed from
+// ADMIN_SESSION_SECRET (optional) or ADMIN_PASSWORD, so sign-in works the same
+// on every serverless instance and does not depend on a database. Changing
+// ADMIN_PASSWORD signs everyone out.
+function sessionKey(): Buffer | null {
+  const password = process.env.ADMIN_PASSWORD ?? "";
+  if (!password) return null;
+  const extra = process.env.ADMIN_SESSION_SECRET ?? "";
+  return createHash("sha256").update(`jo-admin-session-v2\u0000${password}\u0000${extra}`).digest();
+}
 
 export function adminPasswordConfigured(): boolean {
   return (process.env.ADMIN_PASSWORD ?? "").length > 0;
@@ -22,25 +26,8 @@ export function checkAdminPassword(password: string): boolean {
   return timingSafeEqual(left, right);
 }
 
-async function ensureSessionRow(): Promise<void> {
-  const secret = randomBytes(32).toString("hex");
-  await sql(
-    `insert into admin_auth (id, password_hash, session_secret)
-     values (1, 'env', $1)
-     on conflict (id) do nothing`,
-    [secret],
-  );
-}
-
-async function authRow(): Promise<AuthRow | null> {
-  const rows = await sql<AuthRow>(
-    "select password_hash, session_secret, session_version from admin_auth where id = 1",
-  );
-  return rows[0] ?? null;
-}
-
-function sign(secret: string, payload: string): string {
-  return createHmac("sha256", secret).update(payload).digest("hex");
+function sign(key: Buffer, payload: string): string {
+  return createHmac("sha256", key).update(payload).digest("hex");
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -50,14 +37,15 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(left, right);
 }
 
+function isSecure(request: Request): boolean {
+  return new URL(request.url).protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
+}
+
 export async function createSessionCookie(request: Request): Promise<string | null> {
-  await ensureSessionRow();
-  const row = await authRow();
-  if (!row) return null;
-  const exp = Math.floor(Date.now() / 1000) + MAX_AGE_SEC;
-  const payload = `${row.session_version}.${exp}`;
-  const token = `${payload}.${sign(row.session_secret, payload)}`;
-  const secure = new URL(request.url).protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
+  const key = sessionKey();
+  if (!key) return null;
+  const exp = String(Math.floor(Date.now() / 1000) + MAX_AGE_SEC);
+  const token = `${exp}.${sign(key, exp)}`;
   const parts = [
     `${COOKIE}=${token}`,
     "Path=/",
@@ -65,14 +53,13 @@ export async function createSessionCookie(request: Request): Promise<string | nu
     "SameSite=Strict",
     `Max-Age=${MAX_AGE_SEC}`,
   ];
-  if (secure) parts.push("Secure");
+  if (isSecure(request)) parts.push("Secure");
   return parts.join("; ");
 }
 
 export function clearSessionCookie(request: Request): string {
-  const secure = new URL(request.url).protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
   const parts = [`${COOKIE}=`, "Path=/", "HttpOnly", "SameSite=Strict", "Max-Age=0"];
-  if (secure) parts.push("Secure");
+  if (isSecure(request)) parts.push("Secure");
   return parts.join("; ");
 }
 
@@ -86,17 +73,13 @@ function readCookie(request: Request): string {
 }
 
 export async function isSignedIn(request: Request): Promise<boolean> {
-  if (!adminPasswordConfigured()) return false;
-  const row = await authRow();
-  if (!row) return false;
-  const token = readCookie(request);
-  const bits = token.split(".");
-  if (bits.length !== 3) return false;
-  const [version, exp, mac] = bits;
-  if (Number(version) !== row.session_version) return false;
+  const key = sessionKey();
+  if (!key) return false;
+  const bits = readCookie(request).split(".");
+  if (bits.length !== 2) return false;
+  const [exp, mac] = bits;
   if (!/^\d+$/.test(exp) || Number(exp) < Math.floor(Date.now() / 1000)) return false;
-  const payload = `${version}.${exp}`;
-  return safeEqual(mac, sign(row.session_secret, payload));
+  return safeEqual(mac, sign(key, exp));
 }
 
 export async function requireAdmin(request: Request): Promise<Response | null> {
